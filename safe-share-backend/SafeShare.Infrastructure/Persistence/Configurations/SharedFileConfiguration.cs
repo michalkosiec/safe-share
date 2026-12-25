@@ -11,6 +11,7 @@ public class SharedFileConfiguration : IEntityTypeConfiguration<SharedFile>
         builder.HasKey(x => x.Id);
         builder.Property(x => x.OwnerId).IsRequired();
         builder.Property(x => x.FileName).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.FileExtension).HasMaxLength(255).IsRequired();
         builder.Property(x => x.ContentType).HasMaxLength(255).IsRequired();
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
         

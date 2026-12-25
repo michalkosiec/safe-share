@@ -1,5 +1,6 @@
-import {useState} from "react";
+import {useCallback, useState} from "react";
 import {FileService} from "../api/file.service.ts";
+import type {FileStats} from "../../../types/api.ts";
 
 export const useFileUpload = () => {
     const [isUploading, setIsUploading] = useState(false);
@@ -10,7 +11,9 @@ export const useFileUpload = () => {
         setError(null);
 
         try {
-            const response = await FileService.requestUploadUrl(file.name, file.type || "application/octet-stream", file.size);
+            const extensionSeparator = file.name.lastIndexOf(".");
+            const fileExtension = extensionSeparator > 0 ? file.name.slice(extensionSeparator + 1) : "";
+            const response = await FileService.requestUploadUrl(file.name, fileExtension, file.type || "application/octet-stream", file.size);
 
             await FileService.uploadToS3(response.url, file);
             await FileService.completeFileUpload(response.id);
@@ -24,4 +27,18 @@ export const useFileUpload = () => {
         }
     }
     return {uploadFile, isUploading, error};
+}
+
+export const useFileStats = () => {
+    const [stats, setStats] = useState<FileStats | null>(null);
+    const getStats = useCallback(async () => {
+        try {
+            const response = await FileService.getFileStats();
+            setStats(response);
+        } catch (err) {
+            console.error(err);
+        }
+    }, []);
+
+    return {stats, getStats};
 }

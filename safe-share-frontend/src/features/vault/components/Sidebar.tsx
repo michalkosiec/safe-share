@@ -1,5 +1,5 @@
-import {Folder, LogOut, Settings, Shield, User, Users} from "lucide-react";
-import {Link, useNavigate} from "react-router-dom";
+import {Files, Folder, LogOut, Settings, Shield, User, Users} from "lucide-react";
+import {Link, NavLink, useNavigate} from "react-router-dom";
 import {useAuth} from "../../auth/hooks/useAuth.ts";
 
 export default function Sidebar() {
@@ -18,10 +18,22 @@ export default function Sidebar() {
             <hr className="border-t-3 border-white/20 mb-12" />
 
             <nav className="flex-1 space-y-3">
-                <Link to="/vault" className="flex items-center p-3 rounded-xl hover:bg-white/10 transition-all duration-200">
+                <NavLink
+                    to="/vault"
+                    end
+                    className={({isActive}) => `flex items-center rounded-xl p-3 transition-all duration-200 ${isActive ? "bg-white/10" : "hover:bg-white/10"}`}
+                >
                     <Folder className="w-6 h-6 text-white" />
                     <span className="text-white ml-3 text-lg">Your Safe</span>
-                </Link>
+                </NavLink>
+
+                <NavLink
+                    to="/vault/files"
+                    className={({isActive}) => `flex items-center rounded-xl p-3 transition-all duration-200 ${isActive ? "bg-white/10" : "hover:bg-white/10"}`}
+                >
+                    <Files className="w-6 h-6 text-white" />
+                    <span className="text-white ml-3 text-lg">My files</span>
+                </NavLink>
 
                 <Link to="/share" className="flex items-center p-3 rounded-xl hover:bg-white/10 transition-all duration-200">
                     <Users className="w-6 h-6 text-white" />
