@@ -49,7 +49,7 @@ The API runs inside Docker and connects to the Compose services using their serv
 
 ```text
 PostgreSQL: Host=db;Port=5432
-MinIO:      http://minio:9000
+MinIO:      https://minio:9000
 ```
 
 The development database configuration is:
@@ -90,6 +90,8 @@ printf 'VITE_API_URL=http://localhost:8080/api\n' > .env
 
 ### 2. Start the backend, PostgreSQL, and MinIO
 
+The Compose setup uses HTTPS for MinIO. Generate the local certificate as described in [TLS for local MinIO](#tls-for-local-minio) before building the API image.
+
 Open a second terminal and run:
 
 ```bash
@@ -109,7 +111,7 @@ The services are exposed at:
 |---|---|
 | API | http://localhost:8080 |
 | PostgreSQL | localhost:5433 |
-| MinIO S3 API | http://localhost:9000 |
+| MinIO S3 API | https://localhost:9000 |
 | MinIO console | http://localhost:9001 |
 
 Open the MinIO console at [http://localhost:9001](http://localhost:9001):
@@ -226,7 +228,7 @@ The named `minio_data` volume persists objects between restarts. Removing it wit
 
 ## TLS for local MinIO
 
-The default Compose configuration uses HTTP for local development. If HTTPS is required, generate a local certificate from the repository root:
+Generate a local certificate from the repository root before starting the Compose services:
 
 ```bash
 mkdir -p safe-share-backend/minio/certs
@@ -243,14 +245,13 @@ openssl req \
   -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,DNS:minio"
 ```
 
-The certificate files are local secrets/configuration and must not be committed, especially `private.key`. The certificate directory contains a `.gitkeep` placeholder so the directory can exist in a fresh checkout.
+The certificate files are local configuration and must not be committed; especially never commit `private.key`. The certificate directory contains a `.gitkeep` placeholder so the directory can exist in a fresh checkout.
 
-TLS also requires the MinIO container to mount `./minio/certs` at `/root/.minio/certs`, and the public storage URL used to generate browser-facing URLs must be changed to `https://localhost:9000`. After changing the Compose or backend configuration, recreate the containers:
+Compose mounts `./minio/certs` into MinIO and uses HTTPS for both the browser-facing URL (`https://localhost:9000`) and the API's internal URL (`https://minio:9000`). The API image trusts the generated public certificate. Rebuild the image after generating or replacing the certificate:
 
 ```bash
 cd safe-share-backend
-docker compose down
-docker compose up -d --build --force-recreate
+docker compose up -d --build
 ```
 
 Because this certificate is self-signed, open `https://localhost:9000/minio/health/live` in the browser and accept the local certificate warning before testing browser uploads.

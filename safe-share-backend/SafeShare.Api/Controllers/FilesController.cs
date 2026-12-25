@@ -5,6 +5,7 @@ using SafeShare.Application.Features.Files.CompleteFileUpload;
 using SafeShare.Application.Features.Files.DTOs;
 using SafeShare.Application.Features.Files.GenerateDownloadUrl;
 using SafeShare.Application.Features.Files.GenerateUploadUrl;
+using SafeShare.Application.Features.Files.GetFiles;
 using SafeShare.Application.Features.Files.GetFileStats;
 using SafeShare.Domain.ValueObjects;
 using Wolverine;
@@ -16,12 +17,23 @@ namespace SafeShare.Api.Controllers;
 [Route("/api/files")]
 public class FilesController(IMessageBus bus, ICurrentUserService currentUserService): ControllerBase
 {
+    [HttpGet]
+    public async Task<IActionResult> GetFiles(CancellationToken cancellationToken)
+    {
+        var userId = currentUserService.UserId;
+
+        var query = new GetFilesQuery(userId);
+        var files = await bus.InvokeAsync<IEnumerable<FileListItemResponse>>(query, cancellationToken);
+
+        return Ok(files);
+    }
+
     [HttpPost("upload-url")]
     public async Task<IActionResult> GenerateUploadUrl([FromBody] GenerateUploadUrlRequest request, CancellationToken cancellationToken)
     {
         var userId = currentUserService.UserId;
-
-        var command = new GenerateUploadUrlCommand(request.FileName, request.ContentType, request.Size, userId);
+        
+        var command = new GenerateUploadUrlCommand(request.FileName, request.FileExtension, request.ContentType, request.Size, userId);
         var response = await bus.InvokeAsync<GenerateUploadUrlResponse>(command, cancellationToken);
         
         return Ok(new { Url = response.Url, Id = response.Id });
@@ -57,8 +69,8 @@ public class FilesController(IMessageBus bus, ICurrentUserService currentUserSer
         var query = new GetFileStatsQuery(userId);
         var stats = await bus.InvokeAsync<FileStats>(query, cancellationToken);
         
-        return Ok(new { Stats = stats });
+        return Ok(stats);
     }
     
-    public record GenerateUploadUrlRequest(string FileName, string ContentType, long Size);
+    public record GenerateUploadUrlRequest(string FileName, string FileExtension, string ContentType, long Size);
 }

@@ -1,4 +1,7 @@
 ﻿FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+USER root
+COPY minio/certs/public.crt /usr/local/share/ca-certificates/minio.crt
+RUN update-ca-certificates
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
